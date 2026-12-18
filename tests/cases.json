@@ -1,0 +1,12 @@
+{
+  "validation_async_rules": {
+    "arc": true,
+    "out": "tests/conformance/validation_async_rules.out",
+    "src": "tests/conformance/validation_async_rules.zan"
+  },
+  "validation_rules": {
+    "arc": true,
+    "out": "tests/conformance/validation_rules.out",
+    "src": "tests/conformance/validation_rules.zan"
+  }
+}
