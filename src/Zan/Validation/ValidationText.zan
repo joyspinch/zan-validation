@@ -36,8 +36,7 @@ public class ValidationText {
         int vLen = value.Length;
         int pLen = pattern.Length;
         if (pLen == 0) { return vLen == 0; }
-        nint pp = (nint)pattern;
-        int wPos = NativeMemory.IndexOfAny(pp, pLen, 42, 63);  // '*' or '?'
+        int wPos = Buffer.IndexOfAny(pattern, 0, pLen, (byte)42, (byte)63);  // '*' or '?'
         if (wPos < 0) {
             return vLen == pLen && value == pattern;
         }
@@ -50,7 +49,7 @@ public class ValidationText {
         } else if ((pattern[0] & 255) == 42) {
             if (pLen == 1) { return true; }
             int tailLen = pLen - 1;
-            int w2 = NativeMemory.IndexOfAny(pp + (nint)1, tailLen, 42, 63);
+            int w2 = Buffer.IndexOfAny(pattern, 1, tailLen, (byte)42, (byte)63);
             if (w2 < 0) {
                 // 纯后缀模式 "*bar"
                 if (vLen < tailLen) { return false; }
@@ -60,17 +59,16 @@ public class ValidationText {
                 }
                 return true;
             }
-            if (w2 == tailLen - 1 && (pattern[pLen - 1] & 255) == 42) {
+            if (w2 == pLen - 1 && (pattern[pLen - 1] & 255) == 42) {
                 // 纯包含模式 "*mid*"
                 int midLen = pLen - 2;
                 if (midLen == 0) { return true; }
                 if (vLen < midLen) { return false; }
                 int first = pattern[1] & 255;
                 int limit = vLen - midLen;
-                nint vp = (nint)value;
                 int pos = 0;
                 while (pos <= limit) {
-                    int hit = NativeMemory.Find(vp, pos, first, limit - pos + 1);
+                    int hit = Buffer.IndexOf(value, pos, limit - pos + 1, (byte)first);
                     if (hit < 0) { return false; }
                     bool ok = true;
                     for (int k = 1; k < midLen; k = k + 1) {
